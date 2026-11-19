@@ -1,3 +1,8 @@
+* Wed Dec 09 2026 Hazel Caballero <hazel@sicura.us> - 9.1.4
+- The `simp:defaults` profile no longer writes the `>` group alias, which
+  aide 0.19 (EL9 and EL10) refuses to parse, and removes it from
+  `/etc/aide.conf` where an earlier release wrote it
+
 * Tue Dec 08 2026 Steven Pritchard <steve@sicura.us> - 9.1.3
 - The `simp:defaults` profile now gives FIPS-enabled EL9 and EL10 hosts the
   same aliases as other hosts: `R` and `DATAONLY` use sha512 instead of
