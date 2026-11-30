@@ -207,6 +207,27 @@ aide::default_rules:
   - '/var/log   LOG'
 ```
 
+### Turning `aide::syslog` off with simp/rsyslog 11
+
+simp/rsyslog 11 only purges `/etc/rsyslog.simp.d` when
+`rsyslog::config::purge_rule_dir` is `true`, which the `simp:defaults` profile
+sets. Without the purge, setting `aide::syslog` back to `false` leaves the
+rule this module wrote (`99_simp_local/XX_aide.conf`) in place, and rsyslog
+keeps writing aide messages to the AIDE log file.
+
+To remove it, declare it absent in Hiera:
+
+```yaml
+rsyslog::rules:
+  '99_simp_local/XX_aide.conf':
+    ensure: absent
+```
+
+This only takes effect on nodes where the `rsyslog` class is still in the
+catalog, for example through `simp_rsyslog`. Elsewhere, delete the file by
+hand. rsyslog reads the change at its next restart, unless
+`rsyslog::restart_on_change` or the rsyslog service parameters are set.
+
 ## Reference
 
 See [REFERENCE.md](./REFERENCE.md) for the full module reference.
