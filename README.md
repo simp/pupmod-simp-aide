@@ -51,10 +51,10 @@ If you relied on the pre-9.0.0 behavior, there are two ways to restore it:
   (it is **not** a hard dependency of this module — `metadata.json` is
   unchanged). The profile, shipped in `SIMP/compliance_profiles/`, restores the
   full pre-refactor configuration in one step: all `/etc/aide.conf` settings,
-  the curated default ruleset, the FIPS/non-FIPS group/macro aliases, and
+  the curated default ruleset, the group/macro aliases, and
   **database management** (`manage_database`). Values are chosen per OS release
   (e.g. `verbose`/`database` on EL8 vs `log_level`/`report_level`/`database_in`
-  on EL9+) and per FIPS state.
+  on EL9+), and on EL8 per FIPS state.
 
   This profile is **opinionated for SIMP sites**: enforcing it initializes and
   updates the AIDE database, which scans the filesystem and is I/O intensive on
@@ -175,7 +175,7 @@ Rules and aliases are no longer applied automatically. Opt in by passing them as
 parameters (for example via Hiera). Representative values:
 
 ```yaml
-# Group/macro definitions. On a non-FIPS system you can include sha512:
+# Group/macro definitions:
 aide::aliases:
   - 'R = p+i+l+n+u+g+s+m+c+sha512'
   - 'L = p+i+l+n+u+g+acl+xattrs'
@@ -189,7 +189,9 @@ aide::aliases:
   - 'LSPP = R'
   - 'DATAONLY = p+n+u+g+s+acl+selinux+xattrs+sha512'
 
-# On a FIPS-enabled system, only sha1/sha256 are available:
+# aide 0.19 (EL9/EL10) accepts sha512 in FIPS mode, so the values above apply
+# to FIPS and non-FIPS systems alike. On EL8 (aide 0.16), the simp:defaults
+# profile keeps its earlier FIPS alias set, which uses sha1/sha256 instead:
 # aide::aliases:
 #   - 'R = p+i+l+n+u+g+s+m+c+sha1+sha256'
 #   - 'ALLXTRAHASHES = sha1+sha256'
