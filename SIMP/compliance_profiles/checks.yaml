@@ -216,9 +216,10 @@ checks:
       os.family: RedHat
       os.release.major: '10'
   # ---------------------------------------------------------------------------
-  # Group/macro aliases. FIPS nodes may only use FIPS-approved hashes
-  # (sha1/sha256), so the alias set is split on the `fips_enabled` fact exactly
-  # as the module's pre-refactor Hiera data did.
+  # Group/macro aliases. aide 0.19 (EL9/EL10) accepts sha512 in FIPS mode, so
+  # FIPS nodes there get the same alias set as non-FIPS nodes (see the
+  # `.fips.RedHat-9`/`.fips.RedHat-10` checks at the end of this file). EL8
+  # (aide 0.16) keeps the pre-refactor FIPS alias set.
   # ---------------------------------------------------------------------------
   simp:defaults.aide.aliases.non_fips:
     type: puppet-class-parameter
@@ -238,7 +239,7 @@ checks:
         - 'DATAONLY = p+n+u+g+s+acl+selinux+xattrs+sha512'
     confine:
       fips_enabled: false
-  simp:defaults.aide.aliases.fips:
+  simp:defaults.aide.aliases.fips.RedHat-8:
     type: puppet-class-parameter
     settings:
       parameter: aide::aliases
@@ -256,3 +257,47 @@ checks:
         - 'DATAONLY = p+n+u+g+s+acl+selinux+xattrs+sha1+sha256'
     confine:
       fips_enabled: true
+      os.family: RedHat
+      os.release.major: '8'
+  # Must stay identical to `simp:defaults.aide.aliases.non_fips` (enforced by
+  # the profile spec).
+  simp:defaults.aide.aliases.fips.RedHat-9:
+    type: puppet-class-parameter
+    settings:
+      parameter: aide::aliases
+      value:
+        - 'R = p+i+l+n+u+g+s+m+c+sha512'
+        - 'L = p+i+l+n+u+g+acl+xattrs'
+        - '> = p+i+l+n+u+g+S+acl+xattrs'
+        - 'ALLXTRAHASHES = sha1+sha256+sha512'
+        - 'EVERYTHING = R+ALLXTRAHASHES'
+        - 'NORMAL = R'
+        - 'DIR = p+i+n+u+g+acl+xattrs'
+        - 'PERMS = p+i+u+g+acl'
+        - 'LOG = >'
+        - 'LSPP = R'
+        - 'DATAONLY = p+n+u+g+s+acl+selinux+xattrs+sha512'
+    confine:
+      fips_enabled: true
+      os.family: RedHat
+      os.release.major: '9'
+  simp:defaults.aide.aliases.fips.RedHat-10:
+    type: puppet-class-parameter
+    settings:
+      parameter: aide::aliases
+      value:
+        - 'R = p+i+l+n+u+g+s+m+c+sha512'
+        - 'L = p+i+l+n+u+g+acl+xattrs'
+        - '> = p+i+l+n+u+g+S+acl+xattrs'
+        - 'ALLXTRAHASHES = sha1+sha256+sha512'
+        - 'EVERYTHING = R+ALLXTRAHASHES'
+        - 'NORMAL = R'
+        - 'DIR = p+i+n+u+g+acl+xattrs'
+        - 'PERMS = p+i+u+g+acl'
+        - 'LOG = >'
+        - 'LSPP = R'
+        - 'DATAONLY = p+n+u+g+s+acl+selinux+xattrs+sha512'
+    confine:
+      fips_enabled: true
+      os.family: RedHat
+      os.release.major: '10'

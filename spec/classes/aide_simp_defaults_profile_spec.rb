@@ -31,6 +31,15 @@ describe 'aide' do
       params = checks.values.map { |c| c['settings']['parameter'] }
       expect(params).to all(start_with('aide::'))
     end
+
+    # aide 0.19 accepts sha512 in FIPS mode, so FIPS nodes on EL9/EL10 get the
+    # non-FIPS alias set; YAML aliases aren't available, so the lists are copies
+    ['RedHat-9', 'RedHat-10'].each do |release|
+      it "uses the non-FIPS aliases for FIPS nodes on #{release}" do
+        expect(checks["simp:defaults.aide.aliases.fips.#{release}"]['settings']['value'])
+          .to eq(checks['simp:defaults.aide.aliases.non_fips']['settings']['value'])
+      end
+    end
   end
 
   # --------------------------------------------------------------------------
@@ -93,13 +102,31 @@ describe 'aide' do
       end
     end
 
-    context 'on a FIPS-enabled node' do
-      let(:facts) do
-        on_supported_os.first[1].merge(custom_hiera: 'simp_defaults_enforced', fips_enabled: true)
-      end
+    on_supported_os.each do |os, os_facts|
+      major = os.split('-')[1]
 
-      it 'selects the FIPS-approved alias set' do
-        is_expected.to contain_file_line('aide.conf alias R').with_line('R = p+i+l+n+u+g+s+m+c+sha1+sha256')
+      context "on #{os} with FIPS enabled" do
+        let(:facts) { os_facts.merge(custom_hiera: 'simp_defaults_enforced', fips_enabled: true) }
+
+        it { is_expected.to compile.with_all_deps }
+
+        if major == '8'
+          it 'keeps the EL8 FIPS alias set (sha1+sha256, no sha512)' do
+            is_expected.to contain_file_line('aide.conf alias R').with_line('R = p+i+l+n+u+g+s+m+c+sha1+sha256')
+            is_expected.to contain_file_line('aide.conf alias ALLXTRAHASHES').with_line('ALLXTRAHASHES = sha1+sha256')
+            is_expected.to contain_file_line('aide.conf alias DATAONLY').with_line('DATAONLY = p+n+u+g+s+acl+selinux+xattrs+sha1+sha256')
+          end
+        else
+          it 'uses the same aliases as a non-FIPS node (sha512)' do
+            is_expected.to contain_file_line('aide.conf alias R').with_line('R = p+i+l+n+u+g+s+m+c+sha512')
+            is_expected.to contain_file_line('aide.conf alias ALLXTRAHASHES').with_line('ALLXTRAHASHES = sha1+sha256+sha512')
+            is_expected.to contain_file_line('aide.conf alias DATAONLY').with_line('DATAONLY = p+n+u+g+s+acl+selinux+xattrs+sha512')
+          end
+        end
+
+        it 'rebuilds the database when an alias changes' do
+          is_expected.to contain_file_line('aide.conf alias R').that_notifies('Exec[update_aide_db]')
+        end
       end
     end
   end

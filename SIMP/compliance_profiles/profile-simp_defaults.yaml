@@ -28,4 +28,6 @@ profiles:
       simp:defaults.aide.database_in.RedHat-9: true
       simp:defaults.aide.database_in.RedHat-10: true
       simp:defaults.aide.aliases.non_fips: true
-      simp:defaults.aide.aliases.fips: true
+      simp:defaults.aide.aliases.fips.RedHat-8: true
+      simp:defaults.aide.aliases.fips.RedHat-9: true
+      simp:defaults.aide.aliases.fips.RedHat-10: true
