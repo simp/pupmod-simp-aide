@@ -1,3 +1,17 @@
+* Wed Dec 09 2026 Hazel Caballero <hazel@sicura.us> - 9.1.4
+- The `simp:defaults` profile no longer writes the `>` group alias, which
+  aide 0.19 (EL9 and EL10) refuses to parse, and removes any `>` definition
+  from `/etc/aide.conf` on every release, including EL8, where aide 0.16
+  accepts it
+- `LOG` in the `simp:defaults` profile now resolves to aide's built-in `>`
+  group, which also checks file type, SELinux context and ext2 attributes;
+  the AIDE database is rebuilt once when the alias changes
+- A name in both `aide::aliases` and `aide::aliases_purge` is no longer
+  removed and re-added on every run; the `aide::aliases` definition wins and
+  a warning names the conflict
+- Alias names containing regex characters now match only their own line in
+  `/etc/aide.conf`
+
 * Tue Dec 08 2026 Steven Pritchard <steve@sicura.us> - 9.1.3
 - The `simp:defaults` profile now gives FIPS-enabled EL9 and EL10 hosts the
   same aliases as other hosts: `R` and `DATAONLY` use sha512 instead of

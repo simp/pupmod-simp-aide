@@ -173,6 +173,39 @@ describe 'aide' do
         }
       end
 
+      context 'with a name in both aliases and aliases_purge' do
+        let(:params) do
+          {
+            aliases:       ['> = p+i+l+n+u+g+S+acl+xattrs', 'NORMAL = R'],
+            aliases_purge: ['>', 'LSPP'],
+          }
+        end
+
+        it { is_expected.to compile.with_all_deps }
+        it { is_expected.to contain_file_line('aide.conf alias >').with_line('> = p+i+l+n+u+g+S+acl+xattrs') }
+        it { is_expected.not_to contain_file_line('aide.conf alias > absent') }
+        it { is_expected.to contain_file_line('aide.conf alias LSPP absent').with_ensure('absent') }
+
+        it 'warns about the conflict' do
+          logs = []
+          Puppet::Util::Log.with_destination(Puppet::Test::LogCollector.new(logs)) { catalogue }
+          expect(logs.select { |l| l.level == :warning }.map(&:message))
+            .to include(%r{'>' is in both aide::aliases and aide::aliases_purge})
+        end
+      end
+
+      context 'with regex characters in an alias name' do
+        let(:params) do
+          {
+            aliases:       ['A.B = p+i'],
+            aliases_purge: ['C+'],
+          }
+        end
+
+        it { is_expected.to contain_file_line('aide.conf alias A.B').with_match('^A\\.B\\s*=') }
+        it { is_expected.to contain_file_line('aide.conf alias C+ absent').with_match('^C\\+\\s*=') }
+      end
+
       context 'with syslog enabled' do
         let(:params) { { syslog: true } }
 

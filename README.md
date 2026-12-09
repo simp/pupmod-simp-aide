@@ -179,7 +179,6 @@ parameters (for example via Hiera). Representative values:
 aide::aliases:
   - 'R = p+i+l+n+u+g+s+m+c+sha512'
   - 'L = p+i+l+n+u+g+acl+xattrs'
-  - '> = p+i+l+n+u+g+S+acl+xattrs'
   - 'ALLXTRAHASHES = sha1+sha256+sha512'
   - 'EVERYTHING = R+ALLXTRAHASHES'
   - 'NORMAL = R'
@@ -188,6 +187,12 @@ aide::aliases:
   - 'LOG = >'
   - 'LSPP = R'
   - 'DATAONLY = p+n+u+g+s+acl+selinux+xattrs+sha512'
+
+# aide 0.19 (EL9/EL10) refuses to parse a config that redefines the `>` group,
+# which earlier versions of this example did. If you copied a `> = ...` line,
+# drop it from `aide::aliases` and remove it from /etc/aide.conf with:
+# aide::aliases_purge:
+#   - '>'
 
 # aide 0.19 (EL9/EL10) accepts sha512 in FIPS mode, so the values above apply
 # to FIPS and non-FIPS systems alike. On EL8 (aide 0.16), the simp:defaults
