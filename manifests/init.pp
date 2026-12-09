@@ -87,7 +87,8 @@
 #
 # @param aliases_purge
 #   A list of group/macro names to ensure are **absent** from the
-#   configuration (e.g. ``['NORMAL', 'LSPP']``).
+#   configuration (e.g. ``['NORMAL', 'LSPP']``). A name that ``aliases`` also
+#   defines is not removed: the explicit definition wins.
 #
 # @param ruledir
 #   The directory in which `aide::rule` resources write their rule files and
@@ -461,7 +462,14 @@ class aide (
     }
   }
 
-  $aliases_purge.each |$alias_name| {
+  # A name in both lists would be added and removed on every run, rebuilding
+  # the database each time, so the explicit definition in `aliases` wins.
+  $_alias_names = $aliases =~ NotUndef ? {
+    true    => $aliases.map |$alias| { strip(split($alias, '=')[0]) },
+    default => [],
+  }
+
+  ($aliases_purge - $_alias_names).each |$alias_name| {
     file_line { "aide.conf alias ${alias_name} absent":
       ensure            => 'absent',
       path              => '/etc/aide.conf',

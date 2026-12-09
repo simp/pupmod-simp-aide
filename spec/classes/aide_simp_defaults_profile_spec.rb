@@ -127,6 +127,11 @@ describe 'aide' do
           end
         end
 
+        it 'removes the `>` alias and never writes it' do
+          is_expected.not_to contain_file_line('aide.conf alias >')
+          is_expected.to contain_file_line('aide.conf alias > absent').with_ensure('absent')
+        end
+
         it 'rebuilds the database when an alias changes' do
           is_expected.to contain_file_line('aide.conf alias R').that_notifies('Exec[update_aide_db]')
         end

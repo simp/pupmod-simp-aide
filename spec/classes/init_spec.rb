@@ -173,6 +173,20 @@ describe 'aide' do
         }
       end
 
+      context 'with a name in both aliases and aliases_purge' do
+        let(:params) do
+          {
+            aliases:       ['> = p+i+l+n+u+g+S+acl+xattrs', 'NORMAL = R'],
+            aliases_purge: ['>', 'LSPP'],
+          }
+        end
+
+        it { is_expected.to compile.with_all_deps }
+        it { is_expected.to contain_file_line('aide.conf alias >').with_line('> = p+i+l+n+u+g+S+acl+xattrs') }
+        it { is_expected.not_to contain_file_line('aide.conf alias > absent') }
+        it { is_expected.to contain_file_line('aide.conf alias LSPP absent').with_ensure('absent') }
+      end
+
       context 'with syslog enabled' do
         let(:params) { { syslog: true } }
 

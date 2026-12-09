@@ -154,6 +154,10 @@ describe 'aide class' do
         apply_manifest_on(host, manifest, catch_failures: true)
       end
 
+      it 'removes the seeded `>` alias' do
+        on(host, 'grep -q "^>" /etc/aide.conf', acceptable_exit_codes: [1])
+      end
+
       it 'is idempotent' do
         apply_manifest_on(host, manifest, catch_changes: true)
       end

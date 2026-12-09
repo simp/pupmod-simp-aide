@@ -188,6 +188,12 @@ aide::aliases:
   - 'LSPP = R'
   - 'DATAONLY = p+n+u+g+s+acl+selinux+xattrs+sha512'
 
+# aide 0.19 (EL9/EL10) refuses to parse a config that redefines the `>` group,
+# which earlier versions of this example did. If you copied a `> = ...` line,
+# drop it from `aide::aliases` and remove it from /etc/aide.conf with:
+# aide::aliases_purge:
+#   - '>'
+
 # aide 0.19 (EL9/EL10) accepts sha512 in FIPS mode, so the values above apply
 # to FIPS and non-FIPS systems alike. On EL8 (aide 0.16), the simp:defaults
 # profile keeps its earlier FIPS alias set, which uses sha1/sha256 instead:
