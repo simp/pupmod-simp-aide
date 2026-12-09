@@ -219,7 +219,8 @@ Data type: `Array[String[1]]`
 
 A list of group/macro names to ensure are **absent** from the
 configuration (e.g. ``['NORMAL', 'LSPP']``). A name that ``aliases`` also
-defines is not removed: the explicit definition wins.
+defines is not removed: the explicit definition wins, and the catalog
+compile logs a warning.
 
 Default value: `[]`
 

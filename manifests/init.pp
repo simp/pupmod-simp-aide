@@ -88,7 +88,8 @@
 # @param aliases_purge
 #   A list of group/macro names to ensure are **absent** from the
 #   configuration (e.g. ``['NORMAL', 'LSPP']``). A name that ``aliases`` also
-#   defines is not removed: the explicit definition wins.
+#   defines is not removed: the explicit definition wins, and the catalog
+#   compile logs a warning.
 #
 # @param ruledir
 #   The directory in which `aide::rule` resources write their rule files and
@@ -449,31 +450,40 @@ class aide (
     }
   }
 
-  if $aliases =~ NotUndef {
-    $aliases.each |$alias| {
-      $_alias_name = strip(split($alias, '=')[0])
-      file_line { "aide.conf alias ${_alias_name}":
-        path    => '/etc/aide.conf',
-        line    => $alias,
-        match   => "^${_alias_name}\\s*=",
-        require => Package['aide'],
-        notify  => $_db_notify,
-      }
+  # Each alias paired with its group name, the text left of the `=`.
+  $_aliases = $aliases =~ NotUndef ? {
+    true    => $aliases.map |$alias| { [strip(split($alias, '=')[0]), $alias] },
+    default => [],
+  }
+  $_alias_names = $_aliases.map |$pair| { $pair[0] }
+
+  $_aliases.each |$pair| {
+    file_line { "aide.conf alias ${pair[0]}":
+      path    => '/etc/aide.conf',
+      line    => $pair[1],
+      match   => "^${regexpescape($pair[0])}\\s*=",
+      require => Package['aide'],
+      notify  => $_db_notify,
     }
   }
 
   # A name in both lists would be added and removed on every run, rebuilding
   # the database each time, so the explicit definition in `aliases` wins.
-  $_alias_names = $aliases =~ NotUndef ? {
-    true    => $aliases.map |$alias| { strip(split($alias, '=')[0]) },
-    default => [],
+  $_purge_overlap = $aliases_purge.filter |$alias_name| { $alias_name in $_alias_names }
+  unless $_purge_overlap.empty {
+    $_overlap = $_purge_overlap.join(', ')
+    warning(@("MSG"/L))
+      aide: '${_overlap}' is in both aide::aliases and aide::aliases_purge, \
+      so it is kept. Remove it from aide::aliases to purge it; aide 0.19 \
+      cannot parse a '>' definition.
+      | MSG
   }
 
   ($aliases_purge - $_alias_names).each |$alias_name| {
     file_line { "aide.conf alias ${alias_name} absent":
       ensure            => 'absent',
       path              => '/etc/aide.conf',
-      match             => "^${alias_name}\\s*=",
+      match             => "^${regexpescape($alias_name)}\\s*=",
       match_for_absence => true,
       require           => Package['aide'],
       notify            => $_db_notify,
